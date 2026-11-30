@@ -1,0 +1,66 @@
+import { useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { Page, ProductGrid, Picture, WishlistButton, AffiliateButton } from '../components'
+import { site } from '../config/site'
+import { categories } from '../data/categories'
+import { collections } from '../data/collections'
+import { visibleProducts as products } from '../data/products'
+import { visibleArticles as articles } from '../data/articles'
+import { useWishlist } from '../hooks/useWishlist'
+import type { Category, Article } from '../types'
+const Tiles = ({ items, base }: { items: Category[]; base: string }) => <div className="cards">{items.map(i => <Link key={i.slug} to={`${base}/${i.slug}`} className="aspect-[4/5] bg-beige flex items-end p-4 font-serif text-2xl">{i.title}</Link>)}</div>
+const List = ({ items }: { items: Article[] }) => items.length ? <div className="grid md:grid-cols-3 gap-6">{items.map(a => <article key={a.slug} className="border-t border-line pt-4"><h3>{a.title}</h3><p className="text-sm my-2">{a.summary}</p><Link className="underline" to={`/journal/${a.slug}`}>Read article</Link></article>)}</div> : <p>New stories are on the way.</p>
+export function Home() { return <Page title="Home">
+  <section className="bg-beige px-6 py-24 mb-12"><h1 className="max-w-xl">Discover the art of everyday elegance.</h1><p className="mb-6">Thoughtfully curated finds for a beautiful life, without the luxury price tag.</p><Link className="btn mr-4" to="/shop">Explore the Edit</Link><Link className="underline" to="/journal">Read the Journal</Link></section>
+  <h2>Shop by category</h2><Tiles items={categories} base="/category"/>
+  <h2>The Weekly Edit</h2><ProductGrid items={products.filter(p => p.featured).slice(0,8)}/><Link className="btn mb-12" to="/shop">View all</Link>
+  <h2>Featured collections</h2><Tiles items={collections} base="/collections"/>
+  <h2>The Journal</h2><List items={articles.slice(0,3)}/>
+  <p className="max-w-xl my-12">{site.name} helps you discover thoughtful, beautiful and practical things for everyday life.</p>
+  {site.pinterestUrl && <a className="btn" href={site.pinterestUrl} target="_blank" rel="noopener noreferrer">Follow on Pinterest</a>}
+</Page> }
+export function Shop() {
+  const { category } = useParams()
+  const [q, setQ] = useState(''), [cat, setCat] = useState(''), [col, setCol] = useState(''), [sort, setSort] = useState('newest')
+  const active = category ?? cat
+  const items = products.filter(p => (!active || p.category === active) && (!col || p.collectionIds.includes(col)) && `${p.title} ${p.description} ${p.tags.join(' ')}`.toLowerCase().includes(q.trim().toLowerCase()))
+    .sort((a,b) => sort === 'az' ? a.title.localeCompare(b.title) : sort === 'featured' ? Number(b.featured) - Number(a.featured) : b.createdAt.localeCompare(a.createdAt))
+  const title = categories.find(c => c.slug === category)?.title ?? 'Shop'
+  const select = (label: string, value: string, set: (v: string) => void, opts: Category[]) => <select aria-label={label} value={value} onChange={e => set(e.target.value)}><option value="">All: {label}</option>{opts.map(o => <option key={o.slug} value={o.slug}>{o.title}</option>)}</select>
+  return <Page title={title}><h1>{title}</h1><div className="flex flex-wrap gap-3 mb-8">
+    <input aria-label="Search products" placeholder="Search" value={q} onChange={e => setQ(e.target.value)} className="border border-line p-2"/>
+    {!category && select('Category', cat, setCat, categories)}{select('Collection', col, setCol, collections)}
+    <select aria-label="Sort" value={sort} onChange={e => setSort(e.target.value)}><option value="newest">Newest</option><option value="featured">Featured</option><option value="az">A to Z</option></select>
+    <button className="underline" onClick={() => { setQ(''); setCat(''); setCol(''); setSort('newest') }}>Clear filters</button></div><ProductGrid items={items}/></Page>
+}
+export function ProductPage() {
+  const { slug } = useParams(); const p = products.find(x => x.slug === slug)
+  if (!p) return <NotFound/>
+  return <Page title={p.title}><Link to="/shop">Back to shop</Link><div className="grid md:grid-cols-2 gap-8 my-6"><Picture p={p}/><div className="space-y-4"><h1>{p.title}</h1><p>{p.description}</p><h2>Why it was selected</h2><p>{p.whyWePickedIt}</p><WishlistButton p={p}/><AffiliateButton p={p}/></div></div>
+    <h2>Related</h2><ProductGrid items={products.filter(x => x.category === p.category && x.id !== p.id)}/></Page>
+}
+export const Collections = () => <Page title="Collections"><h1>Collections</h1><Tiles items={collections} base="/collections"/></Page>
+export function CollectionPage() {
+  const { slug } = useParams(); const c = collections.find(x => x.slug === slug); const [msg, setMsg] = useState('')
+  if (!c) return <NotFound/>
+  const share = async () => { try { if (navigator.share) await navigator.share({ title: c.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); setMsg('Link copied') } } catch { setMsg('Not shared') } }
+  return <Page title={c.title}><h1>{c.title}</h1><p className="mb-4">{c.intro}</p><button className="btn mb-8" onClick={share}>Share</button><span role="status" className="ml-3">{msg}</span><ProductGrid items={products.filter(p => p.collectionIds.includes(c.slug))}/></Page>
+}
+export const Journal = () => <Page title="The Journal"><h1>The Journal</h1><List items={articles}/></Page>
+export function ArticlePage() {
+  const { slug } = useParams(); const a = articles.find(x => x.slug === slug)
+  if (!a) return <NotFound/>
+  const min = Math.max(1, Math.ceil(a.body.map(s => s.text).join(' ').split(/\s+/).length / 220))
+  return <Page title={a.title}><article className="max-w-2xl"><p className="text-sm">{a.category}</p><h1>{a.title}</h1><p className="text-lg italic mb-2">{a.summary}</p><p className="text-sm">{a.publishedAt || 'Draft'}, {min} min read</p>{a.body.map((s, i) => <section key={i} className="mt-6">{s.heading && <h2>{s.heading}</h2>}<p className="whitespace-pre-line leading-relaxed">{s.text}</p></section>)}</article></Page>
+}
+export function Wishlist() { const { ids } = useWishlist(); return <Page title="Wishlist"><h1>Your wishlist</h1><ProductGrid items={products.filter(p => ids.includes(p.id))}/></Page> }
+const text: Record<string, string[]> = {
+  about: ['About', 'An independent digital shopping magazine. We do not sell products, take payments or handle shipping.'],
+  contact: ['Contact', site.contactEmail || '[OWNER: add a contact email in src/config/site.ts]'],
+  'affiliate-disclosure': ['Affiliate disclosure', site.affiliateEnabled ? 'As an Amazon Associate I earn from qualifying purchases. When you buy through a paid link, we may earn a commission.' : 'This publication does not currently claim membership in any affiliate programme.'],
+  privacy: ['Privacy policy', `TEMPLATE, OWNER REVIEW REQUIRED. Operator: ${site.operatorName}. Your wishlist is stored in your browser’s localStorage and is not sent to us. No analytics are included. The hosting provider may process technical data such as IP addresses. Add legal basis, retention, GDPR rights and how to complain to IMY.`],
+  terms: ['Terms of use', 'TEMPLATE, OWNER REVIEW REQUIRED. Content is general information. Check product details with the retailer before buying.'],
+}
+export const textIds = Object.keys(text)
+export const TextPage = ({ id }: { id: string }) => <Page title={text[id][0]}><h1>{text[id][0]}</h1><p className="max-w-2xl">{text[id][1]}</p></Page>
+export const NotFound = () => <Page title="Page not found"><h1>Page not found</h1><Link className="btn" to="/">Go home</Link></Page>

@@ -1,0 +1,1 @@
+export default {content:['./index.html','./src/**/*.tsx'],theme:{extend:{colors:{ivory:'#FAF8F5',beige:'#E8DFD5',taupe:'#B5A395',choc:'#302822',ink:'#242424',rose:'#D7B5B5',line:'#E7E1DA'},fontFamily:{serif:['"Cormorant Garamond"','serif'],sans:['Inter','sans-serif']}}},plugins:[]}
