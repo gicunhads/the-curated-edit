@@ -13,8 +13,7 @@ export const edits: Edit[] = [
     image: '/images/edits/vintage-gallery-01.jpg',
     imageAlt: 'Moodboard: a pair of oval gold-framed bird and flower pictures, a tulip print in a gingham mat and gold frame, and an arched gold mirror on a mantel.',
     asins: ['B0HCMVNWTW', 'B0GL1DKZXK', 'B0DM94W4TY'],
-    // Keep false until you have checked that products 1 and 2 match the pin.
-    published: false,
+    published: true,
     createdAt: '2026-12-02',
   },
 ]
