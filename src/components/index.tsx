@@ -42,14 +42,13 @@ export function Header() {
     </div>
     <nav className={`${open ? 'flex' : 'hidden'} md:flex flex-col md:flex-row md:justify-center gap-5 px-5 pb-4 text-sm`}><Links items={[['/','Home'],['/shop','Shop'],['/collections','Collections'],['/journal','The Journal'],['/about','About']]}/></nav>
     <nav aria-label="Categories" className="flex gap-5 overflow-x-auto whitespace-nowrap md:flex-wrap md:justify-center border-t border-line p-3 text-sm"><Links items={cats}/></nav>
-    {site.affiliateEnabled && <p className="bg-beige text-center text-sm p-2">As an Amazon Associate I earn from qualifying purchases.</p>}
   </header>
 }
 export function Footer() {
   return <footer className="border-t border-line p-8 flex flex-wrap gap-5 text-sm">
     <Links items={[...cats,['/journal','Journal'],['/about','About'],['/contact','Contact'],['/affiliate-disclosure','Affiliate disclosure'],['/privacy','Privacy'],['/terms','Terms']]}/>
     {site.pinterestUrl && <a href={site.pinterestUrl} target="_blank" rel="noopener noreferrer">Pinterest</a>}
-    <p className="w-full">© {new Date().getFullYear()} {site.name}</p></footer>
+    {site.affiliateEnabled && <p className="w-full text-xs">As an Amazon Associate I earn from qualifying purchases.</p>}<p className="w-full">© {new Date().getFullYear()} {site.name}</p></footer>
 }
 export function WishlistButton({ p }: { p: Product }) {
   const { ids, toggle } = useWishlist(); const on = ids.includes(p.id)
