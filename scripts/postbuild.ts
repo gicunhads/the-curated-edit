@@ -64,3 +64,6 @@ for (const p of pages) {
 writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(p => `<url><loc>${abs(p.path)}</loc>${p.date ? `<lastmod>${p.date}</lastmod>` : ''}</url>`).join('\n')}\n</urlset>\n`)
 writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${base}/sitemap.xml\n`)
 console.log(`postbuild: ${pages.length} pages, sitemap and robots written`)
+
+const unchecked = products.filter(p => p.published && !p.linkVerified).map(p => `${p.slug} (${p.asin})`)
+if (unchecked.length) console.warn(`WARNING: published products whose Amazon link is not marked linkVerified: ${unchecked.join(', ')}`)
