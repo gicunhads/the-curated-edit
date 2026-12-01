@@ -4,7 +4,7 @@ category: Design Philosophy
 summary: Your home should look like someone lives there. Preferably you.
 date: 2026-11-30
 published: true
-products: the-vintage-butterfly-artwork,the-vintage-mirror
+products: botanical-print,antique-dragonfly,the-mushroom-lamp
 ---
 At some point, minimalism went from being a way of simplifying our lives to being a competition over who could own the least interesting living room.
 

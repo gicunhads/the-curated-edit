@@ -4,6 +4,7 @@ category: Design Philosophy
 summary: Beige is beautiful. So are approximately several million other colors.
 date: 2026-11-30
 published: true
+products: victorian-garden,botanical-print
 ---
 For a while, it seemed like the entire internet collectively decided that color was a threat to sophistication.
 

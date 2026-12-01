@@ -4,8 +4,9 @@ import { Page, Breadcrumbs, ProductGrid, Picture, WishlistButton, AffiliateButto
 import { site } from '../config/site'
 import { categories } from '../data/categories'
 import { collections } from '../data/collections'
-import { visibleProducts as products } from '../data/products'
+import { visibleProducts as products, products as allProducts } from '../data/products'
 import { visibleArticles as articles } from '../data/articles'
+import { visibleEdits } from '../data/edits'
 import { useWishlist } from '../hooks/useWishlist'
 import type { Category, Article, Product } from '../types'
 const Tiles = ({ items, base }: { items: Category[]; base: string }) => <div className="cards">{items.map(i => <Link key={i.slug} to={`${base}/${i.slug}`} className="aspect-[4/5] bg-beige flex items-end p-4 font-serif text-2xl">{i.title}</Link>)}</div>
@@ -23,7 +24,7 @@ export function Shop() {
   const { category } = useParams()
   const [q, setQ] = useState(''), [cat, setCat] = useState(''), [col, setCol] = useState(''), [sort, setSort] = useState('newest')
   const active = category ?? cat
-  const items = products.filter(p => (!active || p.category === active) && (!col || p.collectionIds.includes(col)) && `${p.title} ${p.description} ${p.tags.join(' ')}`.toLowerCase().includes(q.trim().toLowerCase()))
+  const items = products.filter(p => (!active || p.category === active) && (!col || p.collectionIds.includes(col)) && `${p.title} ${p.brand ?? ''} ${p.subcategory ?? ''} ${p.description} ${p.tags.join(' ')}`.toLowerCase().includes(q.trim().toLowerCase()))
     .sort((a,b) => sort === 'az' ? a.title.localeCompare(b.title) : sort === 'featured' ? Number(b.featured) - Number(a.featured) : b.createdAt.localeCompare(a.createdAt))
   const title = categories.find(c => c.slug === category)?.title ?? 'Shop'
   const select = (label: string, value: string, set: (v: string) => void, opts: Category[]) => <select aria-label={label} value={value} onChange={e => set(e.target.value)}><option value="">All: {label}</option>{opts.map(o => <option key={o.slug} value={o.slug}>{o.title}</option>)}</select>
@@ -53,12 +54,30 @@ export function ProductPage() {
   {buy && <div className="md:hidden fixed bottom-0 inset-x-0 z-20 bg-white border-t border-line p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]"><AffiliateButton p={p} full/></div>}
   </Page>
 }
+export function EditPage() {
+  const { id } = useParams(); const e = visibleEdits.find(x => x.id === id)
+  if (!e) return <NotFound/>
+  const items = e.asins.map(a => products.find(p => p.asin === a)).filter((p): p is Product => !!p)
+  const col = collections.find(c => c.slug === e.collectionId)
+  return <Page title={e.title} description={e.intro}>
+    <Breadcrumbs items={[['Home','/'],['Shop this pin']]}/>
+    <h1>{e.title}</h1><p className="max-w-xl mb-6">{e.intro}</p>
+    {site.affiliateEnabled && <p className="text-sm mb-6">Some links on this page are paid Amazon links. We may earn a commission if you buy.</p>}
+    {e.image && <img src={e.image} alt={e.imageAlt} className="w-full max-w-md mx-auto mb-10"/>}
+    <h2>The pieces</h2>
+    {items.length ? <ol className="space-y-8 max-w-2xl">{items.map((p, i) => <li key={p.id} className="grid grid-cols-[110px_1fr] gap-4"><Picture p={p}/>
+      <div className="space-y-2"><p className="text-xs">No. {i + 1}</p><h3><Link to={`/product/${p.slug}`}>{p.title}</Link></h3>{p.brand && <p className="text-xs">{p.brand}</p>}<p className="text-sm">{p.description}</p><AffiliateButton p={p}/></div></li>)}</ol> : <p>These pieces are not available yet.</p>}
+    {col && <p className="mt-10">More in <Link className="underline" to={`/collections/${col.slug}`}>{col.title}</Link></p>}
+  </Page>
+}
 export const Collections = () => <Page title="Collections"><h1>Collections</h1><Tiles items={collections} base="/collections"/></Page>
 export function CollectionPage() {
   const { slug } = useParams(); const c = collections.find(x => x.slug === slug); const [msg, setMsg] = useState('')
   if (!c) return <NotFound/>
+  const inCol = allProducts.filter(p => p.collectionIds.includes(c.slug)).map(p => p.slug)
+  const related = articles.filter(a => a.productSlugs?.some(s => inCol.includes(s)))
   const share = async () => { try { if (navigator.share) await navigator.share({ title: c.title, url: location.href }); else { await navigator.clipboard.writeText(location.href); setMsg('Link copied') } } catch { setMsg('Not shared') } }
-  return <Page title={c.title} description={c.intro}><Breadcrumbs items={[['Home','/'],['Collections','/collections'],[c.title]]}/><h1>{c.title}</h1><p className="mb-4">{c.intro}</p><button className="btn mb-8" onClick={share}>Share</button><span role="status" className="ml-3">{msg}</span><ProductGrid items={products.filter(p => p.collectionIds.includes(c.slug))}/></Page>
+  return <Page title={c.title} description={c.intro.split('\n')[0]}><Breadcrumbs items={[['Home','/'],['Collections','/collections'],[c.title]]}/><h1>{c.title}</h1>{c.subtitle && <p className="font-serif text-2xl italic mb-4">{c.subtitle}</p>}<p className="mb-6 max-w-2xl whitespace-pre-line">{c.intro}</p><button className="btn mb-8" onClick={share}>Share</button><span role="status" className="ml-3">{msg}</span><ProductGrid items={products.filter(p => p.collectionIds.includes(c.slug))}/>{related.length > 0 && <section className="mt-12 border-t border-line pt-6"><h2>From the Journal</h2><ul className="space-y-2">{related.map(a => <li key={a.slug}><Link className="underline" to={`/journal/${a.slug}`}>{a.title}</Link></li>)}</ul></section>}</Page>
 }
 export const Journal = () => <Page title="The Journal"><h1>The Journal</h1><List items={articles}/></Page>
 export function ArticlePage() {

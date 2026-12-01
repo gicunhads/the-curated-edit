@@ -4,7 +4,7 @@ category: Conscious Consumption
 summary: Why buy something designed to look old when you can buy something that actually is?
 date: 2026-11-30
 published: true
-products: the-vintage-mirror,the-vintage-butterfly-artwork
+products: the-vintage-mirror,the-vintage-butterfly-artwork,botanical-print,victorian-garden,antique-dragonfly
 ---
 There is something slightly ironic about spending hundreds on a brand-new piece of furniture that has been carefully manufactured to look like it has lived through three generations.
 

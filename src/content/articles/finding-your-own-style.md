@@ -4,6 +4,7 @@ category: Design Philosophy
 summary: You don't need to belong to an aesthetic to have good taste.
 date: 2026-11-30
 published: true
+products: victorian-garden,the-vintage-butterfly-artwork,botanical-print
 ---
 Old money. Quiet luxury. Scandinavian minimalism. Cottagecore. Coastal grandmother. Dopamine decor. Mid-century modern.
 

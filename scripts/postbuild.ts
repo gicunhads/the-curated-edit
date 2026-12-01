@@ -4,6 +4,7 @@ import { site } from '../src/config/site'
 import { categories } from '../src/data/categories'
 import { collections } from '../src/data/collections'
 import { products } from '../src/data/products'
+import { edits } from '../src/data/edits'
 
 const base = site.siteUrl.replace(/\/$/, '')
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
@@ -20,9 +21,10 @@ const pages: P[] = [
   { path: '/privacy', title: 'Privacy policy', desc: 'How this site handles your data.' },
   { path: '/terms', title: 'Terms of use', desc: 'Terms of use.' },
   ...categories.map(c => ({ path: `/category/${c.slug}`, title: c.title, desc: `${c.title} finds from ${site.name}.` })),
-  ...collections.map(c => ({ path: `/collections/${c.slug}`, title: c.title, desc: c.intro })),
+  ...collections.map(c => ({ path: `/collections/${c.slug}`, title: c.title, desc: c.intro.split('\n')[0] })),
 ]
 pages.push(...products.filter(p => p.published).map(p => ({ path: `/product/${p.slug}`, title: p.title, desc: p.description, image: p.image && p.imageRights ? p.image : undefined })))
+pages.push(...edits.filter(e => e.published).map(e => ({ path: `/edits/${e.id}`, title: e.title, desc: e.intro, image: e.image })))
 const dir = 'src/content/articles'
 for (const f of readdirSync(dir).filter(f => f.endsWith('.md'))) {
   const m = readFileSync(`${dir}/${f}`, 'utf8').replace(/\r/g, '').match(/^---\n([\s\S]*?)\n---/)
