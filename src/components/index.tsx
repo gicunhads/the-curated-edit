@@ -58,9 +58,14 @@ export function AffiliateButton({ p, full }: { p: Product; full?: boolean }) {
   if (!p.affiliateUrl.startsWith('https://')) return null
   return <div><a className={`btn ${full ? 'block w-full text-center py-4 text-base' : ''}`} href={p.affiliateUrl} target="_blank" rel="sponsored noopener noreferrer">View on Amazon</a>{site.affiliateEnabled && <p className="text-xs mt-1">Paid link: we may earn a commission if you buy.</p>}</div>
 }
-export const Picture = ({ p }: { p: Product }) => p.image && p.imageRights ?
-  <img src={p.image} alt={p.imageAlt} loading="lazy" className="aspect-[4/5] w-full object-cover"/> :
-  <div className="aspect-[4/5] bg-beige grid place-items-center text-xs">Image placeholder</div>
+export function Picture({ p, compact }: { p: Product; compact?: boolean }) {
+  if (p.image && p.imageRights) return <figure><img src={p.image} alt={p.imageAlt} loading="lazy" className="aspect-[4/5] w-full object-cover"/>
+    {p.imageKind === 'inspiration' && <figcaption className="text-xs mt-1">Inspiration image, not the actual product</figcaption>}
+    {p.imageCredit && <figcaption className="text-xs">{p.imageCredit}</figcaption>}</figure>
+  const cat = categories.find(c => c.slug === p.category)?.title
+  return <div role="img" aria-label={`${p.title}, photo coming soon`} className="aspect-[4/3] overflow-hidden bg-beige border border-line flex flex-col items-center justify-center text-center p-3">
+    {compact ? <p className="font-serif text-sm text-choc">{p.title}</p> : <><p className="text-[10px] uppercase tracking-widest">{p.subcategory ?? cat}</p><p className="font-serif text-xl text-choc my-2">{p.title}</p><p className="text-xs">Photo coming soon</p></>}</div>
+}
 export function ProductGrid({ items }: { items: Product[] }) {
   if (!items.length) return <p className="py-8">No products to show. <Link className="underline" to="/shop">Go to the shop</Link></p>
   return <div className="cards">{items.map(p => <article key={p.id} className="space-y-2"><Link to={`/product/${p.slug}`}><Picture p={p}/></Link>

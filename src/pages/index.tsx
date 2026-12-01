@@ -63,9 +63,9 @@ export function EditPage() {
     <Breadcrumbs items={[['Home','/'],['Shop this pin']]}/>
     <h1>{e.title}</h1><p className="max-w-xl mb-6">{e.intro}</p>
     {site.affiliateEnabled && <p className="text-sm mb-6">Some links on this page are paid Amazon links. We may earn a commission if you buy.</p>}
-    {e.image && <img src={e.image} alt={e.imageAlt} className="w-full max-w-md mx-auto mb-10"/>}
+    {e.image && e.imageRights && <img src={e.image} alt={e.imageAlt} className="w-full max-w-md mx-auto mb-10"/>}
     <h2>The pieces</h2>
-    {items.length ? <ol className="space-y-8 max-w-2xl">{items.map((p, i) => <li key={p.id} className="grid grid-cols-[110px_1fr] gap-4"><Picture p={p}/>
+    {items.length ? <ol className="space-y-8 max-w-2xl">{items.map((p, i) => <li key={p.id} className="grid grid-cols-[110px_1fr] gap-4"><Picture p={p} compact/>
       <div className="space-y-2"><p className="text-xs">No. {i + 1}</p><h3><Link to={`/product/${p.slug}`}>{p.title}</Link></h3>{p.brand && <p className="text-xs">{p.brand}</p>}<p className="text-sm">{p.description}</p><AffiliateButton p={p}/></div></li>)}</ol> : <p>These pieces are not available yet.</p>}
     {col && <p className="mt-10">More in <Link className="underline" to={`/collections/${col.slug}`}>{col.title}</Link></p>}
   </Page>

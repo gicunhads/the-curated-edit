@@ -38,3 +38,7 @@ Then `git add . && git commit -m "Add article" && git push`. Use `published: fal
 
 ## Pinterest pins for products
 Set each pin's destination link to `<siteUrl>/product/<slug>`. That page opens with the product, a short description and a buy button (fixed to the bottom of the screen on phones). Add a product by appending to `src/data/products.ts` with `published: true`, a real `affiliateUrl`, and an image you have rights to (`image`, `imageRights`).
+
+## Product images and rights
+Never use Amazon screenshots, scraped images or Amazon image URLs (the build rejects them). To add an image, put a file in `public/images/products/` and set on the product: `image`, `imageSource` (for example `manufacturer`, `own photo`, or the licensed library), `imageRights` (what permits your use), and optionally `imageCredit`. Set `imageKind: 'inspiration'` for a lifestyle photo that is not the actual product. It then shows with a caption saying so. Without an image, the product shows a text tile.
+A possible future Amazon Creators API link-up is stubbed in `src/integrations/providers.ts` (disabled).

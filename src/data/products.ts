@@ -37,4 +37,10 @@ export const products: Product[] = [
 // Guard: each ASIN may appear only once.
 const seen = new Set<string>()
 products.forEach(p => { if (seen.has(p.asin)) throw new Error(`Duplicate ASIN ${p.asin}`); seen.add(p.asin) })
+// Image rules: Amazon-hosted image URLs are never allowed, and any image needs a recorded source and rights.
+const AMAZON_IMG = /(^https?:)?\/\/[^/]*(amazon\.|media-amazon|ssl-images-amazon|amzn\.)/i
+products.forEach(p => {
+  if (p.image && AMAZON_IMG.test(p.image)) throw new Error(`${p.slug}: Amazon image URLs are not allowed`)
+  if (p.image && (!p.imageSource || !p.imageRights)) throw new Error(`${p.slug}: set imageSource and imageRights for its image`)
+})
 export const visibleProducts = products.filter(p => p.published || import.meta.env?.DEV)
