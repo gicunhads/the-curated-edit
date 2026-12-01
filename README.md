@@ -32,4 +32,9 @@ Create `src/content/articles/my-slug.md` (the file name becomes the URL, `/journ
     Paragraph text.
 
 Then `git add . && git commit -m "Add article" && git push`. Use `published: false` to keep a draft hidden.
-# curated-edit
+
+## SEO and Pinterest
+`npm run build` also writes a separate HTML file per page with its own title, description, canonical URL, Open Graph tags and JSON-LD, plus `sitemap.xml` and `robots.txt`. Set the public address in `siteUrl` in `src/config/site.ts`. For a preview image, put a file in `public/images/`, set `ogImage` (site default) or add `image: /images/name.jpg` to an article's header. Only use images you have the rights to. Products are not in the sitemap yet.
+
+## Pinterest pins for products
+Set each pin's destination link to `<siteUrl>/product/<slug>`. That page opens with the product, a short description and a buy button (fixed to the bottom of the screen on phones). Add a product by appending to `src/data/products.ts` with `published: true`, a real `affiliateUrl`, and an image you have rights to (`image`, `imageRights`).

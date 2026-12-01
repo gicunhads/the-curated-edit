@@ -1,7 +1,7 @@
 @tailwind base;@tailwind components;@tailwind utilities;
 body{@apply bg-ivory text-ink font-sans}
 h1,h2,h3{@apply font-serif text-choc}
-h1{@apply text-5xl mb-4} h2{@apply text-3xl mb-4} h3{@apply text-2xl}
+h1{@apply text-4xl md:text-5xl mb-4} h2{@apply text-3xl mb-4} h3{@apply text-2xl}
 :focus-visible{outline:2px solid #302822;outline-offset:3px}
 .btn{@apply inline-block bg-choc text-white px-5 py-3 text-sm}
 .cards{@apply grid grid-cols-2 lg:grid-cols-4 gap-4 mb-10}

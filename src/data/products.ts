@@ -16,4 +16,4 @@ export const products: Product[] = concepts.flatMap(([category, col, names]) => 
   image: '', imageAlt: title, imageSource: '', imageRights: '', affiliateUrl: '', amazonMarketplace: '', asin: '',
   featured: i < 2, published: false, createdAt: '2026-11-30', tags: [],
 })))
-export const visibleProducts = products.filter(p => p.published || import.meta.env.DEV)
+export const visibleProducts = products.filter(p => p.published || import.meta.env?.DEV)
