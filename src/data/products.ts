@@ -1,19 +1,25 @@
 import type { Product } from '../types'
 import { slugify } from './categories'
-// DEMO CONCEPTS, not verified products. Shown only in `npm run dev`.
-const concepts = [
- ['Fashion','the-old-money-edit','Structured tote,Fine-knit sweater,Leather belt,Printed scarf'],
- ['Beauty','the-beauty-ritual','Vanity tray,Brush set,Hair claw clip,Cosmetic pouch'],
- ['Home & Living','the-scandinavian-home','Linen cushion cover,Ceramic vase,Soft throw,Table lamp'],
- ['Wellness','the-pilates-girl','Exercise mat,Water bottle,Grip socks,Guided journal'],
- ['Tech & Study','the-study-edit','Desk organiser,Laptop stand,Task light,Weekly planner'],
- ['Travel','weekend-away','Weekender bag,Packing cubes,Toiletry case,Passport holder'],
+import { site } from '../config/site'
+
+// Links are built from site.amazonTag so the tracking ID is always included.
+const link = (asin: string) => `https://www.amazon.com/dp/${asin}?tag=${site.amazonTag}`
+const make = (o: Pick<Product, 'title' | 'asin' | 'category' | 'description'> & Partial<Product>): Product => {
+  const slug = slugify(o.title)
+  return {
+    id: slug, slug, collectionIds: [], whyWePickedIt: '', image: '', imageAlt: o.title, imageSource: '', imageRights: '',
+    affiliateUrl: link(o.asin), amazonMarketplace: 'amazon.com', featured: false, published: true, createdAt: '2026-12-01', tags: [], ...o,
+  }
+}
+// Images: none yet (labeled placeholders). Add `image`, `imageSource` and `imageRights` only for images you may use.
+export const products: Product[] = [
+  make({ title: 'The Vintage Mirror', brand: 'PERFNIQUE', asin: 'B0DM94W4TY', category: 'home-living', collectionIds: ['vintage-is-the-new-new'], featured: true, tags: ['mirror', 'vintage'],
+    description: 'A little old-world charm without having to spend your entire Sunday searching through antique shops. A vintage-inspired mirror that adds character to an otherwise simple space.' }),
+  make({ title: 'The Mushroom Lamp', brand: 'Lotus Atelier', asin: 'B09VQS13YP', category: 'home-living', collectionIds: ['the-scandinavian-home'], featured: true, tags: ['lighting', 'lamp'],
+    description: 'Because sometimes the ceiling light needs to be turned off and never spoken of again. A playful mushroom silhouette for a softer, more interesting interior.' }),
+  make({ title: 'Unverified product (B0G3XTTQDT)', asin: 'B0G3XTTQDT', category: 'home-living', published: false,
+    description: 'Awaiting confirmation of product name, description and imagery.' }),
+  make({ title: 'The Vintage Butterfly Artwork', asin: 'B0GSBG67HB', category: 'home-living', collectionIds: ['vintage-is-the-new-new'], featured: true, tags: ['art', 'vintage'],
+    description: 'A small piece of vintage-inspired artwork for a wall that could use a little personality. Because not every picture frame needs to contain an abstract beige semicircle.' }),
 ]
-export const products: Product[] = concepts.flatMap(([category, col, names]) => names.split(',').map((title, i) => ({
-  id: slugify(title), slug: slugify(title), title, category: slugify(category), collectionIds: [col],
-  description: 'Demonstration concept. Replace with an accurate description.',
-  whyWePickedIt: 'Add your genuine selection reason.',
-  image: '', imageAlt: title, imageSource: '', imageRights: '', affiliateUrl: '', amazonMarketplace: '', asin: '',
-  featured: i < 2, published: false, createdAt: '2026-11-30', tags: [],
-})))
 export const visibleProducts = products.filter(p => p.published || import.meta.env?.DEV)

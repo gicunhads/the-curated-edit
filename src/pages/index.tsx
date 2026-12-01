@@ -7,7 +7,7 @@ import { collections } from '../data/collections'
 import { visibleProducts as products } from '../data/products'
 import { visibleArticles as articles } from '../data/articles'
 import { useWishlist } from '../hooks/useWishlist'
-import type { Category, Article } from '../types'
+import type { Category, Article, Product } from '../types'
 const Tiles = ({ items, base }: { items: Category[]; base: string }) => <div className="cards">{items.map(i => <Link key={i.slug} to={`${base}/${i.slug}`} className="aspect-[4/5] bg-beige flex items-end p-4 font-serif text-2xl">{i.title}</Link>)}</div>
 const List = ({ items }: { items: Article[] }) => items.length ? <div className="grid md:grid-cols-3 gap-6">{items.map(a => <article key={a.slug} className="border-t border-line pt-4"><h3>{a.title}</h3><p className="text-sm my-2">{a.summary}</p><Link className="underline" to={`/journal/${a.slug}`}>Read article</Link></article>)}</div> : <p>New stories are on the way.</p>
 export function Home() { return <Page title="Home">
@@ -43,7 +43,7 @@ export function ProductPage() {
       <Picture p={p}/>
       <div className="space-y-4">
         <h1>{p.title}</h1><p>{p.description}</p>
-        <h2 className="!text-2xl">Why we picked it</h2><p>{p.whyWePickedIt}</p>
+        {p.brand && <p className="text-sm">Brand: {p.brand}</p>}{p.whyWePickedIt && <><h2 className="!text-2xl">Why we picked it</h2><p>{p.whyWePickedIt}</p></>}
         <div className="hidden md:block"><AffiliateButton p={p}/></div>
         <WishlistButton p={p}/>
       </div>
@@ -64,8 +64,10 @@ export const Journal = () => <Page title="The Journal"><h1>The Journal</h1><List
 export function ArticlePage() {
   const { slug } = useParams(); const a = articles.find(x => x.slug === slug)
   if (!a) return <NotFound/>
+  const picks = (a.productSlugs ?? []).map(s => products.find(p => p.slug === s)).filter((p): p is Product => !!p)
   const min = Math.max(1, Math.ceil(a.body.map(s => s.text).join(' ').split(/\s+/).length / 220))
-  return <Page title={a.title} description={a.summary}><article className="max-w-2xl"><Breadcrumbs items={[['Home','/'],['Journal','/journal'],[a.title]]}/><p className="text-sm">{a.category}</p><h1>{a.title}</h1><p className="text-lg italic mb-2">{a.summary}</p><p className="text-sm">{a.publishedAt || 'Draft'}, {min} min read</p>{a.body.map((s, i) => <section key={i} className="mt-6">{s.heading && <h2>{s.heading}</h2>}<p className="whitespace-pre-line leading-relaxed">{s.text}</p></section>)}</article></Page>
+  return <Page title={a.title} description={a.summary}><article className="max-w-2xl"><Breadcrumbs items={[['Home','/'],['Journal','/journal'],[a.title]]}/><p className="text-sm">{a.category}</p><h1>{a.title}</h1><p className="text-lg italic mb-2">{a.summary}</p><p className="text-sm">{a.publishedAt || 'Draft'}, {min} min read</p>{a.body.map((s, i) => <section key={i} className="mt-6">{s.heading && <h2>{s.heading}</h2>}<p className="whitespace-pre-line leading-relaxed">{s.text}</p></section>)}</article>
+  {picks.length > 0 && <aside className="mt-12 border-t border-line pt-6"><h2 className="!text-2xl">Inspired by this article</h2><p className="text-sm mb-4">A few pieces that fit the ideas above.</p><ProductGrid items={picks}/></aside>}</Page>
 }
 export function Wishlist() { const { ids } = useWishlist(); return <Page title="Wishlist"><h1>Your wishlist</h1><ProductGrid items={products.filter(p => ids.includes(p.id))}/></Page> }
 const text: Record<string, string[]> = {

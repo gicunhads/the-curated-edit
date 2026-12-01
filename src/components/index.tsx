@@ -67,5 +67,5 @@ export function ProductGrid({ items }: { items: Product[] }) {
   return <div className="cards">{items.map(p => <article key={p.id} className="space-y-2"><Link to={`/product/${p.slug}`}><Picture p={p}/></Link>
     <div className="flex justify-between"><h3><Link to={`/product/${p.slug}`}>{p.title}</Link></h3><WishlistButton p={p}/></div>
     <p className="text-xs">{categories.find(c => c.slug === p.category)?.title}{!p.published && ' (demo, unpublished)'}</p>
-    <p className="text-sm">{p.description}</p><p className="text-sm italic">{p.whyWePickedIt}</p><AffiliateButton p={p}/></article>)}</div>
+    <p className="text-sm">{p.description}</p>{p.brand && <p className="text-xs">{p.brand}</p>}{p.whyWePickedIt && <p className="text-sm italic">{p.whyWePickedIt}</p>}<AffiliateButton p={p}/></article>)}</div>
 }
